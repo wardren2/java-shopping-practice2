@@ -1,0 +1,38 @@
+* 전체 흐름 요약
+	1. UserController에서 입력 받음 
+	2. UserService에서 검증 및 처리 
+	3. UserRepository에서 저장 
+	4. FileManager로 실제 파일에 기록
+
+
+| 레이어 이름                 | 설명 (건물 층)                         | 관련 클래스 이름            |
+| ------------------------- | ----------------------------------- | ------------------------ |
+| 📱 **Presentation Layer** | 사용자와 직접 대화하는 UI, 입력/출력 화면   | `UserController`, `Main` |
+| 🧠 **Service Layer**      | 핵심 로직 (검증, 조건 체크 등)            | `UserService`            |
+| 🗃️ **Repository Layer**   | 데이터 저장소 역할 (파일에 저장, 불러오기 등)| `UserRepository`          |
+| 💾 **Persistence Layer**  | 실제 파일에 읽고 쓰는 기능                | `FileManager`            |
+| 🧱 **Model Layer**        | 데이터 구조 (회원 객체 정의)              | `User`                   |
+| 🔧 **Util Layer**         | 상수, 공통 기능                        | `Constants`              |
+
+
+* UserService에서 전반적인 검증 및 처리를 하되, 
+  파일을 읽어서 비교가 필요한 검증은 repository 에서 처리 (ID 중복 검증)
+
+
+<Q> Repository Layer와 Persistence 둘 다 사용자를 저장하고 불러오는 건 같은데 왜 분리한 것인가?
+<A>
+
+* UserRepository : User 모델에 특화됨
+	public User save(User user)  // User 객체만 다룸
+	public User findById(String id)  // User 반환
+	
+* Persistence : 제네릭으로 모든 타입 가능
+	public static <T> List<T> readFromFile(String fileName)  // T는 뭐든지 될 수 있음
+	public static <T> void writeToFile(String fileName, List<T> data)  // User든, Product든, Order든!
+
+	* 계층 분리의 장점:
+	1.FileManager를 다른 곳에서도 재사용 가능 (ProductRepository, OrderRepository 등)
+	2. 나중에 파일 대신 데이터베이스로 바꾸고 싶으면 FileManager만 수정
+
+	* FileManager = 만능 도구 🔧
+	  Repository = 특정 업무 전문가 👨‍💼
